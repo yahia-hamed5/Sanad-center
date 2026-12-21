@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #08090b;
+    color: #e5e7eb;
+    font-family: 'Cairo', system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+}
+
+/* Custom Gold & Dark Theme utility classes */
+.gold-text-gradient {
+  background: linear-gradient(135deg, #fcedc5 0%, #dfc27d 30%, #c6a85c 70%, #95732f 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.gold-border-gradient {
+  border-image: linear-gradient(to bottom, #dfc27d, #c6a85c, #73562e) 1;
+}
+
+.gold-box-border {
+  border: 1px solid rgba(198, 168, 92, 0.28);
+}
+
+.gold-box-border-strong {
+  border: 1px solid rgba(198, 168, 92, 0.65);
+}
+
+.gold-button {
+  background: linear-gradient(135deg, #e5cf87 0%, #c6a85c 50%, #9e7d32 100%);
+  color: #0b0c0e;
+  font-weight: 700;
+  transition: all 0.25s ease-in-out;
+}
+
+.gold-button:hover {
+  background: linear-gradient(135deg, #f0dd9d 0%, #d4b566 50%, #af8b38 100%);
+  box-shadow: 0 0 20px rgba(198, 168, 92, 0.45);
+  transform: translateY(-1px);
+}
+
+.gold-button-outline {
+  border: 1.5px solid #c6a85c;
+  color: #dfc27d;
+  background: rgba(198, 168, 92, 0.05);
+  transition: all 0.25s ease-in-out;
+}
+
+.gold-button-outline:hover {
+  background: rgba(198, 168, 92, 0.18);
+  border-color: #dfc27d;
+  color: #ffffff;
+  box-shadow: 0 0 15px rgba(198, 168, 92, 0.25);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #0d0f12;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a313d;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #c6a85c;
+}
+
