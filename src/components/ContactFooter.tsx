@@ -1,6 +1,10 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Phone, MessageSquare, Clock, ArrowUp } from 'lucide-react';
 import { CENTER_INFO } from '../data/mockData';
+
+gsap.registerPlugin(ScrollTrigger);
 
 interface ContactFooterProps {
   onOpenBooking: () => void;
@@ -13,6 +17,30 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
   onOpenPatientPortal,
   onOpenAdmin,
 }) => {
+  const footerRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('.footer-col', {
+        y: 24,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: footerRef.current,
+          start: 'top 90%',
+          once: true,
+        },
+      });
+    }, footerRef);
+
+    return () => ctx.revert();
+  }, []);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -48,13 +76,13 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
       </div>
 
       {/* Main Footer */}
-      <footer id="contact" className="bg-[#060709] border-t-2 border-gold-500/30 pt-16 pb-24 sm:pb-12 text-slate-400 text-sm">
+      <footer ref={footerRef} id="contact" className="bg-[#060709] border-t-2 border-gold-500/30 pt-16 pb-24 sm:pb-12 text-slate-400 text-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-14">
             
             {/* Col 1: About Brand */}
-            <div className="space-y-4">
+            <div className="footer-col space-y-4">
               <div className="flex items-center gap-3">
                 <div className="w-12 h-12 rounded-xl bg-[#141720] border border-gold-500/50 p-1.5 flex items-center justify-center">
                   <img src="/sanad-icon.svg" alt="مركز سند" className="w-full h-full object-contain" />
@@ -77,7 +105,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
             </div>
 
             {/* Col 2: Quick Links */}
-            <div className="space-y-3">
+            <div className="footer-col space-y-3">
               <h4 className="text-sm font-bold text-white border-b border-gold-500/20 pb-2">
                 روابط سريعة
               </h4>
@@ -111,7 +139,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
             </div>
 
             {/* Col 3: Coverage Areas */}
-            <div className="space-y-3">
+            <div className="footer-col space-y-3">
               <h4 className="text-sm font-bold text-white border-b border-gold-500/20 pb-2">
                 نطاق التغطية والوصول
               </h4>
@@ -132,7 +160,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
             </div>
 
             {/* Col 4: Contact Hotlines */}
-            <div className="space-y-3">
+            <div className="footer-col space-y-3">
               <h4 className="text-sm font-bold text-white border-b border-gold-500/20 pb-2">
                 خطوط الاستعلام والطوارئ
               </h4>

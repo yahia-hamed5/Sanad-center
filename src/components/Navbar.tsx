@@ -16,7 +16,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 w-full bg-[#0a0b0e]/95 backdrop-blur-md border-b border-gold-500/20 shadow-lg shadow-black/50">
+    <header className="sticky top-0 z-40 w-full bg-[#0a0b0e]/95 backdrop-blur-md border-b border-gold-500/20 shadow-lg shadow-black/50 print:hidden">
       {/* Top Emergency Bar */}
       <div className="bg-gradient-to-r from-[#14161d] via-[#1f1910] to-[#14161d] border-b border-gold-500/20 text-xs py-1.5 px-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-slate-300">

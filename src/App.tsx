@@ -1,4 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ServicesSection } from './components/ServicesSection';
@@ -11,7 +13,10 @@ import { PatientPortalModal } from './components/PatientPortalModal';
 import { AdminDashboard } from './components/AdminDashboard';
 import { PrintableReportModal } from './components/PrintableReportModal';
 import { NursingService, MedicalReport } from './types';
+import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { CheckCircle2 } from 'lucide-react';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function App() {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
@@ -23,6 +28,35 @@ export function App() {
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
+  const progressBarRef = useRef<HTMLDivElement | null>(null);
+
+  const isAnyModalOpen = Boolean(
+    isBookingOpen || isPatientPortalOpen || isAdminOpen || activeReportToView
+  );
+
+  // Smooth scrolling synced with GSAP ScrollTrigger
+  useSmoothScroll(isAnyModalOpen);
+
+  // Golden top scroll progress bar
+  useEffect(() => {
+    const bar = progressBarRef.current;
+    if (!bar) return;
+
+    const ctx = gsap.context(() => {
+      gsap.to(bar, {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: document.documentElement,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: 0.2,
+        },
+      });
+    });
+
+    return () => ctx.revert();
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -55,6 +89,11 @@ export function App() {
 
   return (
     <div className="min-h-screen bg-[#08090b] text-slate-100 flex flex-col font-cairo">
+      {/* Golden Scroll Progress Bar */}
+      <div
+        ref={progressBarRef}
+        className="fixed top-0 left-0 right-0 h-[3px] bg-gradient-to-l from-gold-300 via-gold-500 to-gold-600 origin-right scale-x-0 z-50 pointer-events-none shadow-gold-glow print:hidden"
+      />
       
       {/* Toast Notification */}
       {toastMessage && (
@@ -65,13 +104,11 @@ export function App() {
       )}
 
       {/* Top Navbar */}
-      <div className="print:hidden">
-        <Navbar
-          onOpenBooking={handleOpenGeneralBooking}
-          onOpenPatientPortal={() => setIsPatientPortalOpen(true)}
-          onOpenAdmin={() => setIsAdminOpen(true)}
-        />
-      </div>
+      <Navbar
+        onOpenBooking={handleOpenGeneralBooking}
+        onOpenPatientPortal={() => setIsPatientPortalOpen(true)}
+        onOpenAdmin={() => setIsAdminOpen(true)}
+      />
 
       {/* Main Sections */}
       <main className="flex-1 print:hidden">

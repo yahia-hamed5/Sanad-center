@@ -1,14 +1,56 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { Award, GraduationCap, Phone, MessageSquare } from 'lucide-react';
 import { CENTER_INFO } from '../data/mockData';
 
+gsap.registerPlugin(ScrollTrigger);
+
 export const TeamSection: React.FC = () => {
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('.team-header', {
+        y: 26,
+        opacity: 0,
+        duration: 0.75,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 84%',
+          once: true,
+        },
+      });
+
+      gsap.from('.team-card', {
+        y: 34,
+        scale: 0.96,
+        opacity: 0,
+        duration: 0.8,
+        stagger: 0.12,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '.team-grid',
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
   return (
-    <section id="about" className="py-20 bg-gradient-to-b from-[#08090c] via-[#0f1118] to-[#08090c] relative">
+    <section ref={sectionRef} id="about" className="py-20 bg-gradient-to-b from-[#08090c] via-[#0f1118] to-[#08090c] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-16 space-y-3">
+        <div className="team-header text-center max-w-3xl mx-auto mb-16 space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold uppercase tracking-wider">
             <GraduationCap className="w-3.5 h-3.5" />
             <span>نخبة التمريض المتخصص</span>
@@ -22,11 +64,11 @@ export const TeamSection: React.FC = () => {
         </div>
 
         {/* Team Cards Grid */}
-        <div className={`grid grid-cols-1 ${CENTER_INFO.team.length > 1 ? 'md:grid-cols-2 max-w-5xl' : 'max-w-2xl'} gap-8 mx-auto`}>
+        <div className={`team-grid grid grid-cols-1 ${CENTER_INFO.team.length > 1 ? 'md:grid-cols-2 max-w-5xl' : 'max-w-2xl'} gap-8 mx-auto`}>
           {CENTER_INFO.team.map((member, idx) => (
             <div
               key={idx}
-              className="relative rounded-3xl bg-gradient-to-b from-[#141722] to-[#0c0e14] border-2 border-gold-500/30 p-6 sm:p-8 hover:border-gold-400 transition-all duration-300 shadow-xl group space-y-6"
+              className="team-card relative rounded-3xl bg-gradient-to-b from-[#141722] to-[#0c0e14] border-2 border-gold-500/30 p-6 sm:p-8 hover:border-gold-400 transition-all duration-300 shadow-xl group space-y-6"
             >
               {/* Member Top Bar */}
               <div className="flex items-start justify-between gap-4">

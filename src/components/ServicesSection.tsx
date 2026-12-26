@@ -1,4 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { 
   Activity, 
   HeartHandshake, 
@@ -20,8 +22,70 @@ interface ServicesSectionProps {
   onSelectService: (service: NursingService) => void;
 }
 
+gsap.registerPlugin(ScrollTrigger);
+
 export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectService }) => {
   const [activeCategory, setActiveCategory] = useState<ServiceCategory>('all');
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+  const isFirstRender = useRef(true);
+
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('.services-header', {
+        y: 28,
+        opacity: 0,
+        duration: 0.75,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: 'top 84%',
+          once: true,
+        },
+      });
+
+      gsap.from('.service-card', {
+        y: 34,
+        opacity: 0,
+        duration: 0.65,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: gridRef.current,
+          start: 'top 85%',
+          once: true,
+        },
+      });
+    }, sectionRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  // Gentle re-entrance when switching category filters
+  useEffect(() => {
+    if (isFirstRender.current) {
+      isFirstRender.current = false;
+      return;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const ctx = gsap.context(() => {
+      gsap.from('.service-card', {
+        y: 18,
+        opacity: 0,
+        duration: 0.45,
+        stagger: 0.05,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity',
+      });
+    }, gridRef);
+
+    return () => ctx.revert();
+  }, [activeCategory]);
 
   const categories: { key: ServiceCategory; label: string }[] = [
     { key: 'all', label: 'جميع الخدمات' },
@@ -53,11 +117,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
   };
 
   return (
-    <section id="services" className="py-20 bg-[#08090c] relative">
+    <section ref={sectionRef} id="services" className="py-20 bg-[#08090c] relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
         {/* Section Header */}
-        <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+        <div className="services-header text-center max-w-3xl mx-auto mb-14 space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/10 border border-gold-500/30 text-gold-400 text-xs font-bold uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5" />
             <span>خدماتنا التمريضية المتخصصة</span>
@@ -88,11 +152,11 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onSelectServic
         </div>
 
         {/* Services Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        <div ref={gridRef} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
           {filteredServices.map((service) => (
             <div
               key={service.id}
-              className="group relative rounded-2xl bg-gradient-to-b from-[#13161f] to-[#0c0e14] border border-gold-500/25 p-6 hover:border-gold-400/60 transition-all duration-300 hover:-translate-y-1.5 shadow-xl flex flex-col justify-between"
+              className="service-card group relative rounded-2xl bg-gradient-to-b from-[#13161f] to-[#0c0e14] border border-gold-500/25 p-6 hover:border-gold-400/60 transition-all duration-300 hover:-translate-y-1.5 shadow-xl flex flex-col justify-between"
             >
               {/* Popular Badge */}
               {service.isPopular && (
