@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { ServicesSection } from './components/ServicesSection';
@@ -22,11 +22,24 @@ export function App() {
   const [activeReportToView, setActiveReportToView] = useState<MedicalReport | null>(null);
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const showToast = (msg: string) => {
+    if (toastTimerRef.current) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setToastMessage(msg);
-    setTimeout(() => {
+    toastTimerRef.current = window.setTimeout(() => {
       setToastMessage(null);
+      toastTimerRef.current = null;
     }, 4500);
   };
 
@@ -45,21 +58,23 @@ export function App() {
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#141824] border-2 border-emerald-500/60 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in text-sm font-bold">
+        <div className="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-[#141824] border-2 border-emerald-500/60 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 animate-fade-in text-sm font-bold print:hidden">
           <CheckCircle2 className="w-5 h-5 text-emerald-400" />
           <span>{toastMessage}</span>
         </div>
       )}
 
       {/* Top Navbar */}
-      <Navbar
-        onOpenBooking={handleOpenGeneralBooking}
-        onOpenPatientPortal={() => setIsPatientPortalOpen(true)}
-        onOpenAdmin={() => setIsAdminOpen(true)}
-      />
+      <div className="print:hidden">
+        <Navbar
+          onOpenBooking={handleOpenGeneralBooking}
+          onOpenPatientPortal={() => setIsPatientPortalOpen(true)}
+          onOpenAdmin={() => setIsAdminOpen(true)}
+        />
+      </div>
 
       {/* Main Sections */}
-      <main className="flex-1">
+      <main className="flex-1 print:hidden">
         <Hero
           onOpenBooking={handleOpenGeneralBooking}
           onOpenPatientPortal={() => setIsPatientPortalOpen(true)}
@@ -75,11 +90,13 @@ export function App() {
       </main>
 
       {/* Contact & Footer */}
-      <ContactFooter
-        onOpenBooking={handleOpenGeneralBooking}
-        onOpenPatientPortal={() => setIsPatientPortalOpen(true)}
-        onOpenAdmin={() => setIsAdminOpen(true)}
-      />
+      <div className="print:hidden">
+        <ContactFooter
+          onOpenBooking={handleOpenGeneralBooking}
+          onOpenPatientPortal={() => setIsPatientPortalOpen(true)}
+          onOpenAdmin={() => setIsAdminOpen(true)}
+        />
+      </div>
 
       {/* Modals */}
       <BookingModal

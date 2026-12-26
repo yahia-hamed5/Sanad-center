@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, Search, FileText, Activity, ShieldCheck, Download, Calendar, User, Phone, Eye } from 'lucide-react';
+import { X, Search, FileText, ShieldCheck, User, Eye } from 'lucide-react';
 import { MedicalReport } from '../types';
 import { searchPatientReports } from '../lib/supabase';
 
@@ -38,7 +38,7 @@ export const PatientPortalModal: React.FC<PatientPortalModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 print:hidden">
       <div className="relative w-full max-w-3xl bg-[#0f1118] border-2 border-gold-500/40 rounded-3xl shadow-2xl overflow-hidden my-6">
         
         {/* Header */}
@@ -168,9 +168,9 @@ export const PatientPortalModal: React.FC<PatientPortalModalProps> = ({
                         <div className="text-[11px] text-slate-400 flex items-center gap-2 pt-1 font-mono">
                           <span>ضغط: {rep.vital_signs.blood_pressure || '--'}</span>
                           <span>|</span>
-                          <span>أكسجين: {rep.vital_signs.spo2}%</span>
+                          <span>أكسجين: {rep.vital_signs.spo2 != null ? `${rep.vital_signs.spo2}%` : '--'}</span>
                           <span>|</span>
-                          <span>نبض: {rep.vital_signs.pulse} BPM</span>
+                          <span>نبض: {rep.vital_signs.pulse != null ? `${rep.vital_signs.pulse} BPM` : '--'}</span>
                         </div>
                       )}
                     </div>

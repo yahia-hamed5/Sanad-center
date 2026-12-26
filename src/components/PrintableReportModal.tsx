@@ -1,5 +1,5 @@
 import React from 'react';
-import { X, Printer, Download, ShieldCheck, Check, Activity, FileText } from 'lucide-react';
+import { X, Printer, ShieldCheck, Check, Activity, FileText } from 'lucide-react';
 import { MedicalReport } from '../types';
 import { CENTER_INFO } from '../data/mockData';
 
@@ -27,7 +27,7 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({ repo
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:p-0 print:bg-white">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:static print:inset-auto print:overflow-visible print:p-0 print:bg-white print:block">
       
       {/* Container */}
       <div className="relative w-full max-w-4xl bg-[#0f1118] border-2 border-gold-500/40 rounded-3xl shadow-2xl overflow-hidden my-4 print:border-none print:shadow-none print:bg-white print:text-black">
@@ -297,7 +297,7 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({ repo
 
           {/* Footer Note */}
           <div className="text-center text-[10px] text-slate-500 print:text-gray-500 pt-2">
-            للتحقق من صحة هذا التقرير أو طلب استشارة إضافية، يرجى الاتصال بمركز سند: 01096381261 - 01501954195
+            للتحقق من صحة هذا التقرير أو طلب استشارة إضافية، يرجى الاتصال بمركز سند: {CENTER_INFO.primaryPhone}
           </div>
 
         </div>

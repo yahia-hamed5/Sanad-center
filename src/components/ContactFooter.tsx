@@ -1,5 +1,5 @@
 import React from 'react';
-import { Phone, MessageSquare, MapPin, Clock, Shield, Heart, ArrowUp } from 'lucide-react';
+import { Phone, MessageSquare, Clock, ArrowUp } from 'lucide-react';
 import { CENTER_INFO } from '../data/mockData';
 
 interface ContactFooterProps {
@@ -68,7 +68,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
               </div>
 
               <p className="text-xs text-slate-400 leading-relaxed">
-                مركز متخصص في تقديم خدمات التمريض المنزلي المتقدم والعناية المركزة بإشراف أخصائيي تمريض الطوارئ والحالات الحرجة محمود فائق وأحمد سامح.
+                مركز متخصص في تقديم خدمات التمريض المنزلي المتقدم والعناية المركزة بإشراف أخصائي تمريض الطوارئ والحالات الحرجة أ/ محمود فائق أحمد.
               </p>
 
               <div className="text-xs text-gold-300 font-bold italic">
@@ -89,7 +89,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
                 </li>
                 <li>
                   <a href="#about" className="hover:text-gold-400 transition-colors">
-                    فريق العمل (محمود فائق وأحمد سامح)
+                    الإشراف الطبي وفريق العمل
                   </a>
                 </li>
                 <li>
@@ -149,17 +149,6 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
                 </a>
 
                 <a
-                  href={`tel:${CENTER_INFO.secondaryPhone}`}
-                  className="flex items-center gap-2 bg-[#12151e] border border-gold-500/30 p-2.5 rounded-xl text-white hover:text-gold-300 transition-colors"
-                >
-                  <Phone className="w-4 h-4 text-gold-400 flex-shrink-0" />
-                  <div>
-                    <span className="block text-[10px] text-slate-400">الخط البديل:</span>
-                    <span className="font-bold font-mono text-sm" dir="ltr">{CENTER_INFO.secondaryPhone}</span>
-                  </div>
-                </a>
-
-                <a
                   href={CENTER_INFO.whatsappLink}
                   target="_blank"
                   rel="noreferrer"
@@ -179,7 +168,7 @@ export const ContactFooter: React.FC<ContactFooterProps> = ({
           {/* Bottom Copyright & Back to Top */}
           <div className="pt-8 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
             <div>
-              جميع الحقوق محفوظة © {new Date().getFullYear()} لـ <span className="text-gold-400 font-bold">مركز سند لخدمات التمريض</span> - إشراف أ/ محمود فائق أحمد و أ/ أحمد سامح بكر.
+              جميع الحقوق محفوظة © {new Date().getFullYear()} لـ <span className="text-gold-400 font-bold">مركز سند لخدمات التمريض</span> - إشراف أ/ محمود فائق أحمد.
             </div>
 
             <button

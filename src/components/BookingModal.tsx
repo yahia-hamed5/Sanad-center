@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Shield, Phone, MapPin, Calendar, Clock, AlertCircle, CheckCircle2, MessageSquare, Send } from 'lucide-react';
+import { X, Shield, CheckCircle2, MessageSquare } from 'lucide-react';
 import { NursingService, ServiceRequest, UrgencyLevel } from '../types';
 import { NURSING_SERVICES, CENTER_INFO } from '../data/mockData';
 import { insertServiceRequest } from '../lib/supabase';
@@ -45,6 +45,76 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const currentService = NURSING_SERVICES.find(s => s.id === serviceId) || NURSING_SERVICES[0];
 
+  const buildWhatsAppUrl = (data: {
+    id?: string;
+    patient_name: string;
+    phone: string;
+    alternate_phone?: string;
+    service_title: string;
+    urgency: UrgencyLevel;
+    preferred_date?: string;
+    preferred_time?: string;
+    governorate?: string;
+    address: string;
+    patient_age?: number;
+    gender?: 'male' | 'female';
+    medical_condition?: string;
+  }) => {
+    const urgencyLabel =
+      data.urgency === 'emergency'
+        ? 'حالة طارئة عاجلة'
+        : data.urgency === 'today'
+        ? 'خلال اليوم'
+        : 'موعد محدد';
+
+    const genderLabel = data.gender === 'female' ? 'أنثى' : 'ذكر';
+    const fullAddress =
+      data.governorate && data.governorate !== 'منطقة أخرى'
+        ? `${data.governorate} - ${data.address}`
+        : data.address;
+
+    const lines: string[] = [
+      '*طلب خدمة تمريض منزلي - مركز سند*',
+      '━━━━━━━━━━━━━━━━━━━━',
+      '',
+      `• *اسم المريض*: ${data.patient_name}`,
+      `• *رقم الهاتف*: ${data.phone}`,
+    ];
+
+    if (data.alternate_phone) {
+      lines.push(`• *رقم بديل*: ${data.alternate_phone}`);
+    }
+
+    lines.push(`• *الخدمة المطلوبة*: ${data.service_title}`);
+    lines.push(`• *درجة الاستعجال*: ${urgencyLabel}`);
+
+    if (data.urgency === 'scheduled' && (data.preferred_date || data.preferred_time)) {
+      const scheduleStr = [data.preferred_date, data.preferred_time].filter(Boolean).join(' - ');
+      lines.push(`• *الموعد المفضل*: ${scheduleStr}`);
+    }
+
+    lines.push(`• *العنوان*: ${fullAddress}`);
+    lines.push(
+      data.patient_age
+        ? `• *النوع*: ${genderLabel}  |  *العمر*: ${data.patient_age} سنة`
+        : `• *النوع*: ${genderLabel}`
+    );
+
+    if (data.medical_condition) {
+      lines.push(`• *تفاصيل الحالة*: ${data.medical_condition}`);
+    }
+
+    if (data.id) {
+      lines.push(`• *كود الطلب*: ${data.id}`);
+    }
+
+    lines.push('');
+    lines.push('━━━━━━━━━━━━━━━━━━━━');
+    lines.push('مركز سند لخدمات التمريض المنزلي (24 ساعة)');
+
+    return `${CENTER_INFO.whatsappLink}?text=${encodeURIComponent(lines.join('\n'))}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!patientName.trim() || !phone.trim() || !address.trim()) {
@@ -52,32 +122,39 @@ export const BookingModal: React.FC<BookingModalProps> = ({
       return;
     }
 
+    const parsedAge = patientAge ? parseInt(patientAge, 10) : NaN;
+    const requestPayload = {
+      patient_name: patientName.trim(),
+      phone: phone.trim(),
+      alternate_phone: alternatePhone.trim() || undefined,
+      address: address.trim(),
+      governorate,
+      service_id: serviceId,
+      service_title: currentService?.title || 'خدمة تمريض عامة',
+      urgency,
+      preferred_date: preferredDate || undefined,
+      preferred_time: preferredTime || undefined,
+      patient_age: Number.isFinite(parsedAge) ? parsedAge : undefined,
+      gender,
+      medical_condition: medicalCondition.trim() || undefined,
+      assigned_specialist: 'محمود فائق أحمد',
+    };
+
+    // Open WhatsApp immediately within the user click gesture so browsers don't block it
+    const directWhatsappUrl = buildWhatsAppUrl(requestPayload);
+    window.open(directWhatsappUrl, '_blank', 'noopener,noreferrer');
+
     setLoading(true);
     try {
-      const created = await insertServiceRequest({
-        patient_name: patientName.trim(),
-        phone: phone.trim(),
-        alternate_phone: alternatePhone.trim() || undefined,
-        address: address.trim(),
-        governorate,
-        service_id: serviceId,
-        service_title: currentService?.title || 'خدمة تمريض عامة',
-        urgency,
-        preferred_date: preferredDate || undefined,
-        preferred_time: preferredTime || undefined,
-        patient_age: patientAge ? parseInt(patientAge) : undefined,
-        gender,
-        medical_condition: medicalCondition.trim() || undefined,
-        assigned_specialist: 'محمود فائق أحمد',
-      });
+      const created = await insertServiceRequest(requestPayload);
 
       setSubmittedData(created);
       if (onSuccessNotification) {
-        onSuccessNotification('تم تسجيل طلب التمريض بنجاح! سيتم التواصل معك فوراً.');
+        onSuccessNotification('تم فتح واتساب لإرسال تفاصيل طلبك مباشرة لمركز سند!');
       }
     } catch (err) {
       console.error(err);
-      alert('حدث خطأ أثناء إرسال الطلب، يرجى المحاولة مرة أخرى أو الاتصال المباشر بنا.');
+      alert('حدث خطأ أثناء حفظ الطلب، لكن يمكنك إكماله مباشرة عبر الواتساب.');
     } finally {
       setLoading(false);
     }
@@ -85,32 +162,27 @@ export const BookingModal: React.FC<BookingModalProps> = ({
 
   const generateWhatsAppUrl = () => {
     if (!submittedData) return CENTER_INFO.whatsappLink;
-    const urgencyLabel = submittedData.urgency === 'emergency' ? '🚨 حالة طارئة عاجلة' : submittedData.urgency === 'today' ? '⚡ خلال اليوم' : '📅 موعد محدد';
-    const msg = `*طلب خدمة تمريض منزلي جديدة - مركز سند*%0A` +
-      `--------------------------------%0A` +
-      `👤 *اسم المريض:* ${submittedData.patient_name}%0A` +
-      `📞 *رقم الهاتف:* ${submittedData.phone}%0A` +
-      `🩺 *الخدمة المطلوبة:* ${submittedData.service_title}%0A` +
-      `⏱️ *درجة الاستعجال:* ${urgencyLabel}%0A` +
-      `📍 *العنوان:* ${submittedData.governorate} - ${submittedData.address}%0A` +
-      (submittedData.patient_age ? `🎂 *العمر:* ${submittedData.patient_age} سنة%0A` : '') +
-      (submittedData.medical_condition ? `📝 *الحالة الصحية:* ${submittedData.medical_condition}%0A` : '') +
-      `--------------------------------%0A` +
-      `كود الطلب: ${submittedData.id}`;
-    return `https://wa.me/201096381261?text=${msg}`;
+    return buildWhatsAppUrl(submittedData);
   };
 
   const handleReset = () => {
     setSubmittedData(null);
     setPatientName('');
     setPhone('');
+    setAlternatePhone('');
     setAddress('');
+    setGovernorate('الجيزة');
+    setUrgency('emergency');
+    setPreferredDate('');
+    setPreferredTime('');
+    setPatientAge('');
+    setGender('male');
     setMedicalCondition('');
     onClose();
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 print:hidden">
       <div className="relative w-full max-w-2xl bg-[#0f1118] border-2 border-gold-500/40 rounded-3xl shadow-2xl overflow-hidden my-6">
         
         {/* Modal Header */}
@@ -153,10 +225,10 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                 </p>
               </div>
 
-              {/* Direct WhatsApp Send */}
+              {/* Direct WhatsApp Send Fallback */}
               <div className="bg-[#151822] p-4 rounded-2xl border border-gold-500/30 space-y-3">
                 <p className="text-xs text-gold-300 font-semibold">
-                  للحصول على استجابة فورية طارئة، يمكنك إرسال بيانات الطلب مباشرة للأخصائي على الواتساب:
+                  تم فتح محادثة واتساب تلقائياً برسالة طلبك. إذا لم تفتح تلقائياً، اضغط الزر بالأسفل:
                 </p>
                 <a
                   href={generateWhatsAppUrl()}
@@ -165,7 +237,7 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   className="inline-flex items-center justify-center gap-2 w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg transition-all"
                 >
                   <MessageSquare className="w-4 h-4" />
-                  <span>إرسال تفاصيل الحالة عبر واتساب فوراً</span>
+                  <span>فتح واتساب وإرسال تفاصيل الحالة</span>
                 </a>
               </div>
 
@@ -409,11 +481,11 @@ export const BookingModal: React.FC<BookingModalProps> = ({
                   className="w-full sm:flex-1 gold-button py-3 rounded-xl text-sm font-bold flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   {loading ? (
-                    <span>جاري إرسال الطلب...</span>
+                    <span>جاري التحويل إلى واتساب...</span>
                   ) : (
                     <>
-                      <Send className="w-4 h-4" />
-                      <span>تأكيد وإرسال طلب التمريض</span>
+                      <MessageSquare className="w-4 h-4" />
+                      <span>تأكيد وإرسال الطلب عبر واتساب مباشرة</span>
                     </>
                   )}
                 </button>

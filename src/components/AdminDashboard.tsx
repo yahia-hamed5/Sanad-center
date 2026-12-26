@@ -3,17 +3,13 @@ import {
   Lock, 
   Unlock, 
   Shield, 
-  Activity, 
   FileText, 
   Plus, 
   Search, 
   Trash2, 
-  Edit3, 
   Phone, 
   MessageSquare, 
-  CheckCircle2, 
   Clock, 
-  AlertTriangle, 
   Eye, 
   Database, 
   Copy, 
@@ -21,9 +17,7 @@ import {
   X, 
   Save, 
   RefreshCw,
-  LogOut,
-  Sliders,
-  ChevronDown
+  LogOut
 } from 'lucide-react';
 import { ServiceRequest, MedicalReport, LabResultItem, RequestStatus } from '../types';
 import { 
@@ -36,7 +30,6 @@ import {
   isSupabaseConfigured,
   SUPABASE_SQL_SCHEMA
 } from '../lib/supabase';
-import { CENTER_INFO } from '../data/mockData';
 
 interface AdminDashboardProps {
   isOpen: boolean;
@@ -192,21 +185,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         .map(p => p.trim())
         .filter(Boolean);
 
+      const parsedAge = newReportAge ? parseInt(newReportAge, 10) : NaN;
+      const parsedPulse = pulse ? parseInt(pulse, 10) : NaN;
+      const parsedSpo2 = spo2 ? parseInt(spo2, 10) : NaN;
+      const parsedTemp = temp ? parseFloat(temp) : NaN;
+      const parsedSugar = bloodSugar ? parseInt(bloodSugar, 10) : NaN;
+
       const created = await insertMedicalReport({
         patient_name: newReportPatientName.trim(),
         patient_phone: newReportPhone.trim(),
-        patient_age: newReportAge ? parseInt(newReportAge) : undefined,
+        patient_age: Number.isFinite(parsedAge) ? parsedAge : undefined,
         patient_gender: newReportGender,
         report_type: newReportType,
         title: newReportTitle.trim(),
         specialist_name: newReportSpecialist,
         diagnosis: newReportDiagnosis.trim() || undefined,
         vital_signs: {
-          blood_pressure: bp || undefined,
-          pulse: pulse ? parseInt(pulse) : undefined,
-          spo2: spo2 ? parseInt(spo2) : undefined,
-          temperature: temp ? parseFloat(temp) : undefined,
-          blood_sugar: bloodSugar ? parseInt(bloodSugar) : undefined,
+          blood_pressure: bp.trim() || undefined,
+          pulse: Number.isFinite(parsedPulse) ? parsedPulse : undefined,
+          spo2: Number.isFinite(parsedSpo2) ? parsedSpo2 : undefined,
+          temperature: Number.isFinite(parsedTemp) ? parsedTemp : undefined,
+          blood_sugar: Number.isFinite(parsedSugar) ? parsedSugar : undefined,
         },
         lab_results: labTests.filter(t => t.test_name.trim() !== ''),
         nursing_procedures: procs,
@@ -220,8 +219,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       // Reset form
       setNewReportPatientName('');
       setNewReportPhone('');
+      setNewReportAge('');
+      setNewReportGender('male');
+      setNewReportType('icu_monitoring');
+      setNewReportTitle('تقرير متابعة العلامات الحيوية والرعاية التمريضية');
+      setNewReportSpecialist('محمود فائق أحمد');
       setNewReportDiagnosis('');
       setNewReportRecommendations('');
+      setBp('120/80');
+      setPulse('75');
+      setSpo2('98');
+      setTemp('37.0');
+      setBloodSugar('120');
+      setLabTests([
+        { test_name: 'CBC - الهيموجلوبين', result_value: '13.5', reference_range: '13.0 - 17.0', unit: 'g/dL', status: 'normal' },
+        { test_name: 'Random Blood Sugar (السكر العشوائي)', result_value: '120', reference_range: '70 - 140', unit: 'mg/dL', status: 'normal' }
+      ]);
+      setProceduresText('قياس العلامات الحيوية بدقة, غيار جراحي معقم بأحدث الغيارات الطبية, إعطاء المحاليل والعلاج بالوريد');
       setActiveTab('reports');
     } catch (err) {
       console.error(err);
@@ -231,10 +245,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   };
 
-  const handleCopySql = () => {
-    navigator.clipboard.writeText(SUPABASE_SQL_SCHEMA);
-    setCopiedSql(true);
-    setTimeout(() => setCopiedSql(false), 2500);
+  const handleCopySql = async () => {
+    try {
+      await navigator.clipboard.writeText(SUPABASE_SQL_SCHEMA);
+      setCopiedSql(true);
+      setTimeout(() => setCopiedSql(false), 2500);
+    } catch {
+      alert('تعذر النسخ التلقائي، يرجى نسخ الكود يدوياً.');
+    }
   };
 
   // Filtered lists
@@ -256,7 +274,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   });
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/90 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 print:hidden">
       <div className="relative w-full max-w-6xl bg-[#0d0f15] border-2 border-gold-500/40 rounded-3xl shadow-2xl overflow-hidden my-4 min-h-[600px] flex flex-col">
         
         {/* Top Header Bar */}
@@ -566,7 +584,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 className="w-full bg-[#181c26] border border-slate-700 rounded-lg px-2 py-1 text-xs text-white"
                               >
                                 <option value="محمود فائق أحمد">محمود فائق أحمد</option>
-                                <option value="أحمد سامح بكر">أحمد سامح بكر</option>
+                                <option value="فريق تمريض مركز سند">فريق تمريض مركز سند</option>
                               </select>
                             </div>
                           </div>
@@ -798,7 +816,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           className="w-full bg-[#0d0f15] border border-slate-700 rounded-xl px-3.5 py-2 text-xs text-white"
                         >
                           <option value="محمود فائق أحمد">محمود فائق أحمد (طوارئ وعناية)</option>
-                          <option value="أحمد سامح بكر">أحمد سامح بكر (ماجستير حالات حرجة)</option>
+                          <option value="فريق تمريض مركز سند">فريق تمريض مركز سند</option>
                         </select>
                       </div>
                     </div>
@@ -820,6 +838,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <option value="lab_test">نتائج تحاليل وفحوصات معملية</option>
                           <option value="wound_care">غيار جروح وقرح فراش</option>
                           <option value="nursing_assessment">تقييم تمريضي شامل</option>
+                          <option value="vital_signs">جدول قياس ومتابعة العلامات الحيوية</option>
                         </select>
                       </div>
 
@@ -1054,13 +1073,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
                     </div>
 
-                    <div className="px-3 py-1 rounded-full text-xs font-bold border">
+                    <div className="text-xs font-bold">
                       {isSupabaseConfigured ? (
-                        <span className="text-emerald-400 border-emerald-500/40 bg-emerald-950/80 px-2 py-0.5 rounded-full">
+                        <span className="text-emerald-400 border border-emerald-500/40 bg-emerald-950/80 px-3 py-1 rounded-full">
                           متصل بالإنترنت
                         </span>
                       ) : (
-                        <span className="text-amber-400 border-amber-500/40 bg-amber-950/80 px-2 py-0.5 rounded-full">
+                        <span className="text-amber-400 border border-amber-500/40 bg-amber-950/80 px-3 py-1 rounded-full">
                           تخزين محلي جاهز
                         </span>
                       )}

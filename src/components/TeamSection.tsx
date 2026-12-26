@@ -1,5 +1,5 @@
 import React from 'react';
-import { Award, GraduationCap, HeartPulse, ShieldCheck, Phone, MessageSquare } from 'lucide-react';
+import { Award, GraduationCap, Phone, MessageSquare } from 'lucide-react';
 import { CENTER_INFO } from '../data/mockData';
 
 export const TeamSection: React.FC = () => {
@@ -22,7 +22,7 @@ export const TeamSection: React.FC = () => {
         </div>
 
         {/* Team Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+        <div className={`grid grid-cols-1 ${CENTER_INFO.team.length > 1 ? 'md:grid-cols-2 max-w-5xl' : 'max-w-2xl'} gap-8 mx-auto`}>
           {CENTER_INFO.team.map((member, idx) => (
             <div
               key={idx}
