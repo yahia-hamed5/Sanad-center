@@ -1,5 +1,5 @@
 import React from 'react';
-import { Shield, Phone, MessageSquare, Clock, CheckCircle2, FileSearch, ArrowLeft, HeartPulse, Activity } from 'lucide-react';
+import { Shield, Phone, MessageSquare, Clock, CheckCircle2, FileSearch, ArrowLeft, HeartPulse } from 'lucide-react';
 import { CENTER_INFO } from '../data/mockData';
 
 interface HeroProps {
@@ -44,21 +44,20 @@ export const Hero: React.FC<HeroProps> = ({ onOpenBooking, onOpenPatientPortal }
               رعاية تمريضية منزلية متكاملة بإشراف نخبة متخصصة في تمريض الطوارئ والحالات الحرجة. نقدم خدمات العناية المركزة، متابعة أجهزة التنفس، غيار الجروح المعقدة وقرح الفراش، سحب التحاليل، وتركيب القساطر والمحاليل بأعلى معايير التعقيم الطبي وأحدث التجهيزات.
             </p>
 
-            {/* Founders Card Highlight (Directly from Card) */}
+            {/* Founder Card Highlight */}
             <div className="bg-[#12151d]/90 border border-gold-500/30 rounded-2xl p-4 sm:p-5 shadow-xl backdrop-blur-md">
               <div className="text-xs font-bold text-gold-400 mb-3 flex items-center justify-center lg:justify-start gap-2">
                 <HeartPulse className="w-4 h-4 text-gold-400" />
-                <span>إشراف طبي وتمريضي مباشر من المتخصصين:</span>
+                <span>إشراف طبي وتمريضي مباشر:</span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-right">
-                <div className="p-3 rounded-xl bg-[#181c26] border border-gold-500/20">
-                  <div className="font-bold text-white text-base">محمود فائق أحمد</div>
-                  <div className="text-xs text-gold-300/90 font-medium mt-0.5">تمريض طوارئ وعناية حرجة</div>
+              <div className="p-3.5 rounded-xl bg-[#181c26] border border-gold-500/20 text-right flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div>
+                  <div className="font-bold text-white text-base">أ/ محمود فائق أحمد</div>
+                  <div className="text-xs text-gold-300/90 font-medium mt-0.5">أخصائي تمريض طوارئ وعناية حرجة</div>
                 </div>
-                <div className="p-3 rounded-xl bg-[#181c26] border border-gold-500/20">
-                  <div className="font-bold text-white text-base">أحمد سامح بكر</div>
-                  <div className="text-xs text-gold-300/90 font-medium mt-0.5">باحث ماجستير تمريض الطوارئ والعناية الحرجة</div>
-                </div>
+                <span className="inline-flex self-start sm:self-center text-[11px] font-bold px-3 py-1 rounded-full bg-gold-500/15 text-gold-300 border border-gold-500/30">
+                  إشراف مباشر 24 ساعة
+                </span>
               </div>
             </div>
 
@@ -106,14 +105,6 @@ export const Hero: React.FC<HeroProps> = ({ onOpenBooking, onOpenPatientPortal }
                 >
                   <Phone className="w-3.5 h-3.5 text-gold-400" />
                   {CENTER_INFO.primaryPhone}
-                </a>
-                <a
-                  href={`tel:${CENTER_INFO.secondaryPhone}`}
-                  className="font-bold text-gold-300 hover:text-white bg-black/40 px-3 py-1 rounded-lg border border-gold-500/30 flex items-center gap-1.5"
-                  dir="ltr"
-                >
-                  <Phone className="w-3.5 h-3.5 text-gold-400" />
-                  {CENTER_INFO.secondaryPhone}
                 </a>
               </div>
             </div>

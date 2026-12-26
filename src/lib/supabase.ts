@@ -21,11 +21,32 @@ export const supabase = isSupabaseConfigured
 const STORAGE_REQUESTS_KEY = 'sanad_service_requests_v1';
 const STORAGE_REPORTS_KEY = 'sanad_medical_reports_v1';
 
+const ALLOWED_SPECIALISTS = ['محمود فائق أحمد', 'فريق تمريض مركز سند'];
+
+// Normalize specialist names from legacy cached records
+const sanitizeSpecialistName = (name?: string): string | undefined => {
+  if (!name) return name;
+  return ALLOWED_SPECIALISTS.includes(name) ? name : 'محمود فائق أحمد';
+};
+
 // Initialize LocalStorage with rich mock data if empty
 const getStoredRequests = (): ServiceRequest[] => {
   try {
     const raw = localStorage.getItem(STORAGE_REQUESTS_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed: ServiceRequest[] = JSON.parse(raw);
+      let changed = false;
+      const cleaned = parsed.map(item => {
+        const sanitized = sanitizeSpecialistName(item.assigned_specialist);
+        if (sanitized !== item.assigned_specialist) {
+          changed = true;
+          return { ...item, assigned_specialist: sanitized };
+        }
+        return item;
+      });
+      if (changed) saveStoredRequests(cleaned);
+      return cleaned;
+    }
     localStorage.setItem(STORAGE_REQUESTS_KEY, JSON.stringify(INITIAL_REQUESTS));
     return INITIAL_REQUESTS;
   } catch (err) {
@@ -45,7 +66,20 @@ const saveStoredRequests = (data: ServiceRequest[]) => {
 const getStoredReports = (): MedicalReport[] => {
   try {
     const raw = localStorage.getItem(STORAGE_REPORTS_KEY);
-    if (raw) return JSON.parse(raw);
+    if (raw) {
+      const parsed: MedicalReport[] = JSON.parse(raw);
+      let changed = false;
+      const cleaned = parsed.map(item => {
+        const sanitized = sanitizeSpecialistName(item.specialist_name) || 'محمود فائق أحمد';
+        if (sanitized !== item.specialist_name) {
+          changed = true;
+          return { ...item, specialist_name: sanitized };
+        }
+        return item;
+      });
+      if (changed) saveStoredReports(cleaned);
+      return cleaned;
+    }
     localStorage.setItem(STORAGE_REPORTS_KEY, JSON.stringify(INITIAL_REPORTS));
     return INITIAL_REPORTS;
   } catch (err) {
@@ -76,9 +110,7 @@ export async function fetchServiceRequests(): Promise<ServiceRequest[]> {
         console.warn('Supabase fetch error, fallback to local storage:', error.message);
         return getStoredRequests();
       }
-      if (data && data.length > 0) return data as ServiceRequest[];
-      // If table is empty on supabase, sync initial mock data into it
-      return getStoredRequests();
+      return (data as ServiceRequest[]) || [];
     } catch (err) {
       console.warn('Supabase error:', err);
       return getStoredRequests();
@@ -189,8 +221,7 @@ export async function fetchMedicalReports(): Promise<MedicalReport[]> {
         console.warn('Supabase fetch reports error:', error.message);
         return getStoredReports();
       }
-      if (data && data.length > 0) return data as MedicalReport[];
-      return getStoredReports();
+      return (data as MedicalReport[]) || [];
     } catch (err) {
       console.warn('Supabase reports error:', err);
       return getStoredReports();
@@ -264,11 +295,12 @@ export async function searchPatientReports(query: string): Promise<MedicalReport
   const cleanQuery = query.trim().toLowerCase();
   if (!cleanQuery) return [];
 
+  const digitsQuery = cleanQuery.replace(/[^0-9]/g, '');
   const allReports = await fetchMedicalReports();
   return allReports.filter(report => {
-    const phoneMatch = report.patient_phone?.replace(/[^0-9]/g, '').includes(cleanQuery.replace(/[^0-9]/g, ''));
-    const codeMatch = report.report_code?.toLowerCase().includes(cleanQuery);
-    const nameMatch = report.patient_name?.toLowerCase().includes(cleanQuery);
+    const phoneMatch = digitsQuery.length > 0 && Boolean(report.patient_phone?.replace(/[^0-9]/g, '').includes(digitsQuery));
+    const codeMatch = Boolean(report.report_code?.toLowerCase().includes(cleanQuery));
+    const nameMatch = Boolean(report.patient_name?.toLowerCase().includes(cleanQuery));
     return phoneMatch || codeMatch || nameMatch;
   });
 }
@@ -277,7 +309,7 @@ export async function searchPatientReports(query: string): Promise<MedicalReport
 
 export const SUPABASE_SQL_SCHEMA = `-- ===============================================================
 -- سكريبت إنشاء جداول مركز سند لخدمات التمريض في سوبا بيز (Supabase)
--- مركز سند: إشراف أ/ محمود فائق أحمد و أ/ أحمد سامح بكر
+-- مركز سند: إشراف أ/ محمود فائق أحمد
 -- ===============================================================
 
 -- 1. جدول طلبات التمريض المنزلية (service_requests)

@@ -6,7 +6,6 @@ export const CENTER_INFO = {
   slogan: 'مركز سند ... سندك في كل وقت',
   availability: 'نقدم الخدمات على مدار 24 ساعة',
   primaryPhone: '01096381261',
-  secondaryPhone: '01501954195',
   whatsapp: '01096381261',
   whatsappLink: 'https://wa.me/201096381261',
   email: 'sanad.nursing.center@gmail.com',
@@ -19,14 +18,6 @@ export const CENTER_INFO = {
       experience: 'خبرة متقدمة في إدارة الحالات الحرجة، أجهزة التنفس الصناعي، الإنعاش القلبي الرئوي، ورعاية مرضى الغيبوبة والجلطات الدماغية.',
       badge: 'أخصائي العناية المركزة',
       phone: '01096381261'
-    },
-    {
-      name: 'أحمد سامح بكر',
-      role: 'باحث ماجستير تمريض الطوارئ والعناية الحرجة',
-      degree: 'ماجستير علوم تمريض الحالات الحرجة والطوارئ',
-      experience: 'باحث أكاديمي وخبير في بروتوكولات مكافحة العدوى، الرعاية بعد العمليات الكبرى، وإدارة المحاليل والعلاجات الوريدية المتقدمة.',
-      badge: 'باحث ماجستير الحالات الحرجة',
-      phone: '01501954195'
     }
   ]
 };
@@ -196,7 +187,7 @@ export const INITIAL_REQUESTS: ServiceRequest[] = [
     gender: 'female',
     medical_condition: 'قرحة فراش من الدرجة الثالثة بمنطقة العجز، تحتاج غياراً جراحياً معقماً بغيارات فضة.',
     status: 'pending',
-    assigned_specialist: 'أحمد سامح بكر',
+    assigned_specialist: 'محمود فائق أحمد',
     admin_notes: 'الاتصال بالمرافق لتحديد الموعد بين 5 إلى 6 مساءً.'
   },
   {
@@ -265,7 +256,7 @@ export const INITIAL_REPORTS: MedicalReport[] = [
     patient_gender: 'female',
     report_type: 'wound_care',
     title: 'تقرير جلسة غيار قرح الفراش وتقييم الأنسجة',
-    specialist_name: 'أحمد سامح بكر',
+    specialist_name: 'محمود فائق أحمد',
     diagnosis: 'تحسن ملحوظ في أنسجة القرحة مع ظهور أنسجة حبيبية صحية (Granulation Tissue)',
     vital_signs: {
       blood_pressure: '130/85',
@@ -333,7 +324,7 @@ export const TESTIMONIALS = [
   {
     name: 'د. سارة المنشاوي',
     relation: 'ابنة مريضة قرح فراش',
-    quote: 'أ/ أحمد سامح أخصائي محترف جداً وأسلوبه راقي. عالج قرحة فراش لوالدتي كانت صعبة جداً وبفضل الله ثم غياراته المعقمة التأمت في أسابيع قليلة.',
+    quote: 'فريق مركز سند محترف جداً وأسلوبهم راقٍ. عالجوا قرحة فراش لوالدتي كانت صعبة جداً وبفضل الله ثم غياراتهم المعقمة التأمت في أسابيع قليلة.',
     service: 'غيار جروح وقرح فراش معقدة',
     rating: 5
   },

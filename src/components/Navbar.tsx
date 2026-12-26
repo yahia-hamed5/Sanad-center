@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Phone, Shield, FileText, Lock, Menu, X, MessageSquare, Clock } from 'lucide-react';
+import { Phone, Shield, FileText, Lock, Menu, X, MessageSquare } from 'lucide-react';
 import { CENTER_INFO } from '../data/mockData';
 
 interface NavbarProps {
@@ -37,14 +37,6 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <Phone className="w-3.5 h-3.5 text-gold-400" />
               <span dir="ltr">{CENTER_INFO.primaryPhone}</span>
-            </a>
-            <span className="text-slate-600 hidden md:inline">|</span>
-            <a
-              href={`tel:${CENTER_INFO.secondaryPhone}`}
-              className="hidden md:flex items-center gap-1.5 text-gold-300 hover:text-white transition-colors"
-            >
-              <Phone className="w-3.5 h-3.5 text-gold-400" />
-              <span dir="ltr">{CENTER_INFO.secondaryPhone}</span>
             </a>
             <span className="text-slate-600">|</span>
             <a
@@ -171,7 +163,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               onClick={() => setMobileMenuOpen(false)}
               className="px-3 py-2 rounded-lg hover:bg-gold-500/10 hover:text-gold-400"
             >
-              فريق العمل (محمود فائق وأحمد سامح)
+              الإشراف الطبي (أ/ محمود فائق)
             </a>
             <a
               href="#why-us"
